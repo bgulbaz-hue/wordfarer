@@ -1888,5 +1888,5 @@ SNDB64.engine="SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//tQw
 function engineSnd(){if(!sfxOn())return;const a=ac();if(!a)return;const go=()=>{const b=SNDBUF.engine;if(!b)return false;try{if(engSrc)engSrc.stop()}catch(e){}try{const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=.7;s.connect(g);g.connect(a.destination);s.start();engSrc=s;s.onended=()=>{if(engSrc===s)engSrc=null}}catch(e){}return true};if(!go())sndLoad().then(go)}
 {const _sh=show;show=function(v){const was=!$('karneV').classList.contains('hide');_sh.apply(this,arguments);if(v==='karneV'&&!was)engineSnd();else if(v!=='karneV'&&engSrc){try{engSrc.stop()}catch(e){}engSrc=null}}}
 </script>
-<script>if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})</script>
 </body></html>
