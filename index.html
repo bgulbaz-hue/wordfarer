@@ -1416,12 +1416,12 @@ function tripLoop(){cancelAnimationFrame(tripRAF);const svg=$('tripSvg');if(!svg
  const now=performance.now();const km=tripKm();
  // otomatik kamera: yakın → uzaklaş → (sırayla Londra ya da bölge) → yaklaş
  const lon=tripCycle%2===0&&km<TRIP.total;const D4=[6000,2200,lon?5200:3500,2000];
- if(tripAuto&&now>tripPause){if(now-tripPhaseT>D4[tripPhase]){tripPhase=(tripPhase+1)%4;tripPhaseT=now;if(tripPhase===0)tripCycle++;
+ let lonFarNow=false;if(tripAuto&&now>tripPause){if(now-tripPhaseT>D4[tripPhase]){tripPhase=(tripPhase+1)%4;tripPhaseT=now;if(tripPhase===0)tripCycle++;
   if(lon&&lonVisible()){if(tripPhase===1)sfx('zoom',0,.75);else if(tripPhase===3)sfx('zoomR',0,.55,1)}}
   const t=Math.min(1,(now-tripPhaseT)/D4[tripPhase]);const near=tripFollow(km,1500),far=lon?tripLondon():tripOverview();
   let c;if(tripPhase===0)c=near;else if(tripPhase===2)c=far;else{const a=tripPhase===1?near:far,b=tripPhase===1?far:near,e=ease(t);
    const lw=Math.log(a.w)+(Math.log(b.w)-Math.log(a.w))*e;c={x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,w:Math.exp(lw)}}
-  tripCam=c}
+  tripCam=c;lonFarNow=c.w>near.w*2.2}lonDeclutter(svg,lonFarNow);
  {const o=$('tLon');const on=tripAuto&&now>tripPause&&lon&&(tripPhase===2||(tripPhase===1&&now-tripPhaseT>D4[1]*.7));if(o&&o.classList.contains('show')!==on){o.classList.toggle('show',on);if(on&&lonVisible()){sfx('bell',0,.8);sfx('voice',.55,1)}}$('tripCard').classList.toggle('lonmode',on)}
  if(tripCam)tripApply(tripCam);tripRAF=requestAnimationFrame(tripLoop)}
 function tripZoom(f){const km=tripKm();tripPause=performance.now()+20000;const c=tripCam||tripFollow(km,1500);const p=posAt(km);
@@ -1932,6 +1932,8 @@ var kspRAF=0,kspBlip=0;function kspIdle(sv){cancelAnimationFrame(kspRAF);const n
 function revSnd(){if(!sfxOn())return;const a=ac();if(!a)return;const go=()=>{const b=SNDBUF.engine;if(!b)return false;try{const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=1.15;g.gain.setValueAtTime(.8,a.currentTime);g.gain.setValueAtTime(.8,a.currentTime+.9);g.gain.linearRampToValueAtTime(0,a.currentTime+1.4);s.connect(g);g.connect(a.destination);s.start(a.currentTime,Math.min(1.2,b.duration*.25),1.5)}catch(e){}return true};if(!go())sndLoad().then(go)}
 // Tek ölçü km: geçişte eski puan cezalarını sil ki kimse yol kaybetmesin
 try{if(S&&!S.kmv2){if((S.peak||0)>S.score)S.score=S.peak;S.kmv2=1;S.kmMax=Math.max(S.kmMax||0,tripKm());persist();if(typeof render==='function')render()}}catch(e){}
+// Harita uzaklaşınca ara şehir ve deniz etiketlerini gizle (Pekin ve Londra kalır)
+function lonDeclutter(svg,far){const tm=svg&&svg.parentNode;if(!tm||!tm.classList)return;if(far&&!tm.classList.contains('lonfar')){const C=TRIP.cities,keep=[cname(0),cname(C.length-1)];tm.querySelectorAll('.t-city .lbl').forEach(g=>g.classList.toggle('lkeep',keep.includes((g.textContent||'').trim())))}if(tm.classList.contains('lonfar')!==far)tm.classList.toggle('lonfar',far)}
 </script>
 <script>if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})</script>
 </body></html>
