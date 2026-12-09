@@ -1223,7 +1223,7 @@ function next(){
  $('meta').innerHTML=(S.mode==='mist'?`<span class="tag rep">${t('Hatalarım')}</span>`:'')+`<span class="tag lv-${r[3]}">${r[3]}</span><span class="tag pts" id="potTag">${'+'+fmtKm(kmGain(r))}</span>`+(w?(w[2]?`<span class="tag rep">${t('Tekrar')}</span>`:`<span class="tag new">${t('Tekrar · henüz bilinmedi')}</span>`):`<span class="tag new">${t('Yeni')}</span>`);
  $('qw').textContent=toTr?r[1]:r[4];$('qw').lang=toTr?'en':LG;$('qw').className='q'+(toTr?'':' tr');
  $('qp').textContent=PT[r[2]]||r[2];
- $('meta').insertAdjacentHTML('beforeend',w&&w[2]?`<span class="tag rep lose">${t('Bilemezsen −{n}',{n:fmtKm(kmGain(r))})}</span>`:'');cur.hint=false;
+ $('meta').insertAdjacentHTML('beforeend',w&&w[2]&&kmLoss(r)>0.0005?`<span class="tag rep lose">${t('Bilemezsen −{n}',{n:fmtKm(kmLoss(r))})}</span>`:'');cur.hint=false;
  if(S.fin){$('potTag')?.classList.add('hide');for(const x of [...$('meta').querySelectorAll('.lose')])x.remove()}$('score').parentElement.classList.toggle('hide',!!S.fin);
  const opts=shuffle([correct,...distractors(r,toTr)]);
  $('opts').innerHTML='';opts.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.dataset.v=o;b.innerHTML=`<span class="ol"><span class="lt2">${'ABCD'[i]}</span><span class="ot">${esc(o)}</span></span><span class="ck"></span>`;b.onclick=()=>answer(b,o);$('opts').appendChild(b)});
@@ -2076,6 +2076,8 @@ function homeCal(){const hm=$('home');if(!hm)return;let el=$('hCal');const mc=$(
  el.innerHTML=`<div class="hch"><b>${esc(title)}</b><span>🏆 ${t('En iyi seri: {n} gün',{n:best})}</span></div><div class="g">${wd}${c}</div>`}
 {const _rn=render;render=function(){const x=_rn.apply(this,arguments);try{homeCal()}catch(e){}return x}}
 try{homeCal()}catch(e){}
+// Yanlış cevabın gerçek yol kaybı (ceza en fazla yolun %10'u)
+function kmLoss(r){const pp=PTS[r.k]||0,s=Math.max(0,S.score),pen=Math.min(pp,Math.round(s*.1));return Math.max(0,tripKm()-tripKm(s-pen))}
 // Eksiye düşmüş yolu sıfırla (borç birikmesin)
 try{if(S&&S.score<0){S.score=0;persist();if(typeof render==='function')render()}}catch(e){}
 // Ek çeviriler ana açılıştan sonra yüklendiği için sabit metinleri bir kez daha çevir
