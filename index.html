@@ -1104,7 +1104,7 @@ function showRest(){stopTimer();const n=mCount(),T=mTot();const o=finOpen(`<div 
 function showLonPlay(cb){const tm=document.querySelector('.t-map');const ov=$('lonOv');if(!tm||!ov){cb&&cb();return}
  stgBusy=true;stopTimer();const par=tm.parentNode,nxt=tm.nextSibling;
  try{tripBuild();tripDraw()}catch(e){}
- ov.querySelector('.lo-card').appendChild(tm);{const C=TRIP.cities,keep=[cname(0),cname(C.length-1)];tm.querySelectorAll('.t-city .lbl').forEach(g=>g.classList.toggle('lkeep',keep.includes((g.textContent||'').trim())))}ov.classList.remove('hide');void ov.offsetWidth;ov.classList.add('on');
+ ov.querySelector('.lo-card').appendChild(tm);{const C=TRIP.cities,keep=[cname(0),cname(C.length-1),cname(24),cname(28),cname(31)];tm.querySelectorAll('.t-city .lbl').forEach(g=>g.classList.toggle('lkeep',keep.includes((g.textContent||'').trim())))}ov.classList.remove('hide');void ov.offsetWidth;ov.classList.add('on');
  const lon=$('tLon');lon.classList.remove('show');const km=tripKm();let t0=0,near,far,shown=false,back=false,raf=0;
  const T1=500,T2=2300,T3=5200,T4=6400,TE=6700;let skip=false;{let b=ov.querySelector('.cutSkip');if(!b){b=document.createElement('button');b.className='cutSkip';ov.appendChild(b)}b.textContent=t('Atla')+' ›';b.onclick=e=>{e.stopPropagation();skip=true}}
  const step=ts=>{if(!t0){t0=ts;near=tripFollow(km,1500);far=tripLondon();sfx('zoom',.35,.75)}const t=skip?TE:ts-t0;let c;
@@ -1152,7 +1152,7 @@ function next(){
  $('meta').innerHTML=(S.mode==='mist'?`<span class="tag rep">${t('Hatalarım')}</span>`:'')+`<span class="tag lv-${r[3]}">${r[3]}</span><span class="tag pts" id="potTag">${'+'+fmtKm(kmGain(r))}</span>`+(w?(w[2]?`<span class="tag rep">${t('Tekrar')}</span>`:`<span class="tag new">${t('Tekrar · henüz bilinmedi')}</span>`):`<span class="tag new">${t('Yeni')}</span>`);
  $('qw').textContent=toTr?r[1]:r[4];$('qw').lang=toTr?'en':LG;$('qw').className='q'+(toTr?'':' tr');
  $('qp').textContent=PT[r[2]]||r[2];
- $('meta').insertAdjacentHTML('beforeend',w&&w[2]?`<span class="tag rep lose">${t('Bilemezsen −{n}',{n:fmt(pts*2)})}</span>`:'');cur.hint=false;
+ $('meta').insertAdjacentHTML('beforeend',w&&w[2]?`<span class="tag rep lose">${t('Bilemezsen −{n}',{n:fmtKm(kmGain(r))})}</span>`:'');cur.hint=false;
  if(S.fin){$('potTag')?.classList.add('hide');for(const x of [...$('meta').querySelectorAll('.lose')])x.remove()}$('score').parentElement.classList.toggle('hide',!!S.fin);
  const opts=shuffle([correct,...distractors(r,toTr)]);
  $('opts').innerHTML='';opts.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.dataset.v=o;b.innerHTML=`<span class="ol"><span class="lt2">${'ABCD'[i]}</span><span class="ot">${esc(o)}</span></span><span class="ck"></span>`;b.onclick=()=>answer(b,o);$('opts').appendChild(b)});
@@ -1933,7 +1933,7 @@ function revSnd(){if(!sfxOn())return;const a=ac();if(!a)return;const go=()=>{con
 // Tek ölçü km: geçişte eski puan cezalarını sil ki kimse yol kaybetmesin
 try{if(S&&!S.kmv2){if((S.peak||0)>S.score)S.score=S.peak;S.kmv2=1;S.kmMax=Math.max(S.kmMax||0,tripKm());persist();if(typeof render==='function')render()}}catch(e){}
 // Harita uzaklaşınca ara şehir ve deniz etiketlerini gizle (Pekin ve Londra kalır)
-function lonDeclutter(svg,far){const tm=svg&&svg.parentNode;if(!tm||!tm.classList)return;if(far&&!tm.classList.contains('lonfar')){const C=TRIP.cities,keep=[cname(0),cname(C.length-1)];tm.querySelectorAll('.t-city .lbl').forEach(g=>g.classList.toggle('lkeep',keep.includes((g.textContent||'').trim())))}if(tm.classList.contains('lonfar')!==far)tm.classList.toggle('lonfar',far)}
+function lonDeclutter(svg,far){const tm=svg&&svg.parentNode;if(!tm||!tm.classList||tm.closest('#lonOv'))return;if(far&&!tm.classList.contains('lonfar')){const C=TRIP.cities,keep=[cname(0),cname(C.length-1),cname(24),cname(28),cname(31)];tm.querySelectorAll('.t-city .lbl').forEach(g=>g.classList.toggle('lkeep',keep.includes((g.textContent||'').trim())))}if(tm.classList.contains('lonfar')!==far)tm.classList.toggle('lonfar',far)}
 </script>
 <script>if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})</script>
 </body></html>
