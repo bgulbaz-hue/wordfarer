@@ -1058,7 +1058,7 @@ html[dir=rtl] .t-map,html[dir=rtl] .tp-line,html[dir=rtl] .sg-map,html[dir=rtl] 
 
 <nav class="tabbar" id="tabbar">
  <button data-t="home" class="on"><svg viewBox="0 0 28 28" fill="currentColor"><path d="M14 3.5a10.5 10.5 0 1 0 0 21 10.5 10.5 0 0 0 0-21Zm-2.6 6.2 6.9 3.9a.6.6 0 0 1 0 1l-6.9 3.9a.6.6 0 0 1-.9-.5v-7.8a.6.6 0 0 1 .9-.5Z"/></svg>Oyna</button>
- <button data-t="story"><svg viewBox="0 0 28 28" fill="currentColor"><path d="M11.5 3a8.5 8.5 0 0 1 6.9 13.5l5.3 5.3a1.4 1.4 0 0 1-2 2l-5.3-5.3A8.5 8.5 0 1 1 11.5 3Zm0 2.8a5.7 5.7 0 1 0 0 11.4 5.7 5.7 0 0 0 0-11.4Z"/></svg>Hikâye</button>
+ <button data-t="story"><svg viewBox="0 0 28 28" fill="currentColor"><path fill-rule="evenodd" d="M2.5 6.6C6.4 5 10.4 5.2 13.2 7.4V23.6C10.4 21.6 6.4 21.4 2.5 22.8ZM5.2 10.4C7.3 9.9 9.3 10 10.9 10.8V11.9C9.3 11.2 7.3 11.1 5.2 11.6ZM5.2 13.8C7.3 13.3 9.3 13.4 10.9 14.2V15.3C9.3 14.6 7.3 14.5 5.2 15ZM5.2 17.2C7.3 16.7 9.3 16.8 10.9 17.6V18.7C9.3 18 7.3 17.9 5.2 18.4Z"/><path fill-rule="evenodd" d="M14.8 7.4C17.6 5.2 21.6 5 25.5 6.6V22.8C21.6 21.4 17.6 21.6 14.8 23.6ZM19.5 6.3V13.2L21.2 11.8L22.9 13.2V5.9C21.7 5.8 20.6 6 19.5 6.3Z"/></svg>Hikâye</button>
  <button data-t="karneV"><svg viewBox="0 0 28 28" fill="currentColor"><rect x="4" y="15" width="5" height="9" rx="1.5"/><rect x="11.5" y="9" width="5" height="15" rx="1.5"/><rect x="19" y="4" width="5" height="20" rx="1.5"/></svg>Karne</button>
  <button data-t="set"><svg viewBox="0 0 28 28" fill="currentColor"><path d="M12.4 3h3.2l.6 3a8.4 8.4 0 0 1 2.2 1.3l2.9-1 1.6 2.8-2.3 2a8.5 8.5 0 0 1 0 2.6l2.3 2-1.6 2.8-2.9-1a8.4 8.4 0 0 1-2.2 1.3l-.6 3h-3.2l-.6-3a8.4 8.4 0 0 1-2.2-1.3l-2.9 1-1.6-2.8 2.3-2a8.5 8.5 0 0 1 0-2.6l-2.3-2 1.6-2.8 2.9 1a8.4 8.4 0 0 1 2.2-1.3l.6-3ZM14 10.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Z" transform="translate(0 1)"/></svg>Ayarlar</button>
 </nav>
@@ -2350,6 +2350,12 @@ function lmOpen(){const dd=lmDay(1);if(!dd)return;const i=dd.lw,c=LMC[i],seen=!!
  next()}
 // Ana ekrandaki ışıklı kulübe: dokununca bugünün mesajı
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('#goalBox .gphone.full');if(g){e.stopPropagation();lmOpen()}},true);
+// Hikâye sekmesi: okunmamış açık bölüm varken ikon sarı yanar
+(function(){const st=document.createElement('style');st.textContent='#tabbar button[data-t="story"].unread svg{color:#ffd36b;filter:drop-shadow(0 0 5px rgba(255,211,107,.65));animation:stGlow 2.4s ease-in-out infinite}@keyframes stGlow{50%{filter:drop-shadow(0 0 9px rgba(255,211,107,.9))}}';document.head.appendChild(st)})();
+function stDot(){try{const b=document.querySelector('#tabbar button[data-t="story"]');if(b)b.classList.toggle('unread',chAvail()>chMade())}catch(e){}}
+try{const _r=render;render=function(){const x=_r.apply(this,arguments);stDot();return x}}catch(e){}
+try{const _o=openChapter;openChapter=function(){const x=_o.apply(this,arguments);stDot();return x}}catch(e){}
+setInterval(stDot,3000);stDot();
 </script>
 <script>if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})</script>
 </body></html>
