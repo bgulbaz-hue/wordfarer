@@ -911,6 +911,63 @@ html[dir=rtl] [lang=en],html[dir=rtl] .story,html[dir=rtl] #qw:not(.tr),html[dir
 html[dir=rtl] #qex{direction:ltr}
 html[dir=rtl] .t-map,html[dir=rtl] .tp-line,html[dir=rtl] .sg-map,html[dir=rtl] #tripSvg{direction:ltr}
 .story .w:focus-visible{outline:2px solid var(--tint);outline-offset:2px;border-radius:4px}
+</style><style>/* Kısa ekranlarda oyun ekranı kaydırmadan sığsın */
+@media (max-height:900px){
+ #play .proad{height:76px!important;margin-top:6px}
+ #play .card{margin-top:8px;padding:12px!important}
+ #play .lvhead{padding:8px 10px 9px;margin:-2px -2px 8px}
+ #play .lvrow{margin-bottom:6px;gap:10px}
+ #play .lvbadge{width:50px;height:50px;border-radius:15px}
+ #play .lvbadge::after{border-radius:12px}
+ #play .lvbadge b{font-size:22px}
+ #play .lvbadge span{font-size:6.5px;margin-top:2px}
+ #play .lvhead .lb-nd{width:24px;height:24px;font-size:10px}
+ #play .lvhead .lb-bx{height:9px}
+ #play .meta{margin:6px 0 2px!important}
+ #play .qex{margin-top:8px;padding:8px 10px;line-height:20px}
+ #play .opts{margin-top:10px!important;gap:6px!important}
+ #play .opt{padding:10px 14px!important}
+ #play .pact{margin-top:6px}
+ #play .pkm{margin-top:6px}
+}
+@media (max-height:760px){
+ #play .phud .xbtn{width:34px;height:34px}
+ #play .psub{padding-top:4px}
+ #play .proad{height:54px!important;margin-top:4px}
+ #play .prstrip{padding-bottom:5px}
+ #play .lvhead .lvrow{margin-bottom:0}
+ #play .lvhead .lb-trk{display:none}
+ #play .lvbadge{width:42px;height:42px;border-radius:13px}
+ #play .lvbadge b{font-size:19px}
+ #play .lvbadge span{display:none}
+ #play .lvhead .lb-st{font-size:14px;line-height:18px;margin-top:1px}
+ #play .q{font-size:27px!important;line-height:32px!important}
+ #play .qrow .spk{transform:scale(.85)}
+ #play .qex{font-size:14px;line-height:19px;padding:6px 10px;margin-top:6px}
+ #play .opt{padding:8px 12px!important;font-size:15px!important}
+ #play .proad{height:48px!important}
+ #play .pkm{margin-top:4px!important;padding-top:5px!important;padding-bottom:5px!important}
+ #play .pact{margin-top:4px}
+ #play .pact button{padding-top:8px!important;padding-bottom:8px!important}
+}
+@media (max-height:1000px){
+ #play:has(#fb .ex) .pact{display:none}
+ #play #fb{margin-top:4px!important;margin-bottom:0!important}
+ #play #fb .delta{display:inline-block;font-size:22px!important;line-height:26px!important;vertical-align:middle}
+ #play #fb .fbt{display:inline-block;margin:0 0 0 8px!important;vertical-align:middle}
+ #play #fb .ex{margin-top:4px!important;padding:8px 10px!important;gap:8px}
+ #play #fb .exen{font-size:14px!important;line-height:19px!important}
+ #play #fb .extr{font-size:12.5px!important;line-height:17px!important}
+ #play #fb .holdhint{display:none}
+}
+@media (max-height:690px){
+ #play .proad{height:42px!important}
+ #play .lvhead{padding:5px 8px!important;margin-bottom:6px!important}
+ #play .lvhead .lvcap{display:none}
+ #play .lvbadge{width:34px;height:34px;border-radius:11px}
+ #play .lvbadge b{font-size:16px}
+ #play .lvbadge::after{inset:2px;border-radius:9px}
+}
 </style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d3f8f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Wordfarer"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 </head><body>
 
