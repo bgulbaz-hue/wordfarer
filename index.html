@@ -1575,7 +1575,7 @@ function tripBuild(){const svg=$('tripSvg');if(svg.dataset.ok)return;svg.dataset
  const pts=TRIP.route.map(p=>p[0]+','+p[1]).join(' ');
  h+=`<polyline class="t-route" points="${pts}"/><polyline class="t-glow" id="tGlow" points=""/><polyline class="t-done" id="tDone" points=""/><polyline class="t-flow" id="tFlow" points=""/>`;
  h+='<g id="tCities">'+TRIP.cities.map((c,i)=>`<g class="t-city" data-i="${i}"><circle class="ring" cx="${c[0]}" cy="${c[1]}" r="6"/><circle class="dot" cx="${c[0]}" cy="${c[1]}" r="4"/><g class="lbl"><rect class="pill" x="0" y="-11" height="22" rx="11"/><text x="10" y="4.3">${cname(i)}</text></g></g>`).join('')+'</g>';
- h+=`<g id="tCar"><circle r="9" class="t-car-halo"/><g id="tArrow"><path class="t-beam" d="M0,0 L-22,-56 A60,60 0 0 1 22,-56 Z"/><circle r="11.5" class="t-puck"/><circle r="8.5" class="t-puck-in"/><path class="t-arrow" d="M0,-5.2 L4.2,4.2 L0,2 L-4.2,4.2Z"/></g></g>`;
+ h+=`<g id="tCar"><circle r="9" class="t-car-halo"/><g id="tArrow"><path class="t-beam" d="M0,0 L-22,-56 A60,60 0 0 1 22,-56 Z"/></g><g id="tVeh"></g></g>`;
  {const L=TRIP.cities[TRIP.cities.length-1];h+=`<g id="tLonM" transform="translate(${L[0]},${L[1]})"><circle class="lr r1" r="10"/><circle class="lr r2" r="10"/><circle class="lr r3" r="10"/><circle class="lcore" r="6"/><text class="lstar" y="4.5" text-anchor="middle">★</text></g>`}
  h+='<g id="tSeaL">'+SEAS.map(s=>`<text class="t-sea-l" data-x="${s[1]}" data-y="${s[2]}" text-anchor="middle">${t(s[0])}</text>`).join('')+'</g><g id="tCtryL"></g>';
  svg.innerHTML=h;
@@ -2413,6 +2413,57 @@ function stDot(){try{const b=document.querySelector('#tabbar button[data-t="stor
 try{const _r=render;render=function(){const x=_r.apply(this,arguments);stDot();return x}}catch(e){}
 try{const _o=openChapter;openChapter=function(){const x=_o.apply(this,arguments);stDot();return x}}catch(e){}
 setInterval(stDot,3000);stDot();
+
+// ---------- Harita imleci: bölgeye göre taşıt + tepkiler ----------
+(function(){const st=document.createElement('style');st.textContent=`
+#tVeh .vb{transform-box:fill-box;transform-origin:50% 100%;animation:vBob .7s ease-in-out infinite}
+#tVeh.near .vb{animation-duration:1.6s}
+@keyframes vBob{50%{transform:translateY(-1.2px)}}
+#tVeh .camel .lg{transform-box:fill-box;transform-origin:50% 0;animation:vLeg .6s ease-in-out infinite alternate}
+#tVeh .camel .lg.b{animation-delay:-.3s}
+@keyframes vLeg{from{transform:rotate(14deg)}to{transform:rotate(-14deg)}}
+#tVeh .wh{transform-box:fill-box;transform-origin:center;animation:vSpin .5s linear infinite}
+@keyframes vSpin{to{transform:rotate(360deg)}}
+#tVeh .spd,#tVeh .smk,#tVeh .fire,#tVeh .arr{opacity:0}
+#tVeh.boost .spd{animation:vSpd .7s ease-out}
+@keyframes vSpd{0%{opacity:0;transform:translateX(6px)}25%{opacity:1}100%{opacity:0;transform:translateX(-14px)}}
+#tVeh.boost .vj{animation:vJump .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes vJump{30%{transform:translateX(5px) translateY(-3px)}}
+#tVeh.skid .vj{animation:vSkid .8s ease-in-out}
+@keyframes vSkid{15%{transform:rotate(-9deg) translateX(-2px)}35%{transform:rotate(7deg) translateX(-4px)}55%{transform:rotate(-5deg) translateX(-5px)}80%{transform:rotate(2deg) translateX(-3px)}}
+#tVeh .vj{transform-box:fill-box;transform-origin:50% 100%}
+#tVeh.skid .smk{animation:vSmk 1s ease-out}
+@keyframes vSmk{0%{opacity:0;transform:scale(.4)}20%{opacity:.9}100%{opacity:0;transform:scale(1.6) translate(-6px,-6px)}}
+#tVeh .smk circle{transform-box:fill-box;transform-origin:center}
+#tVeh.onfire .fire{opacity:1}
+#tVeh .fire .fr{transform-box:fill-box;transform-origin:center;animation:vSpin 3s linear infinite}
+#tVeh .fire .ff{animation:vFlk .45s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes vFlk{to{transform:scaleY(1.25)}}
+#tVeh.near .arr{opacity:1}
+#tVeh .arr circle{transform-box:fill-box;transform-origin:center;animation:vArr 1.6s ease-out infinite}
+#tVeh .arr circle+circle{animation-delay:.8s}
+@keyframes vArr{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+#tripSvg.vehOn .t-beam{opacity:.55}
+`;document.head.appendChild(st)})();
+const VEH={
+ train:`<g class="vb"><path d="M-21 -2 h30 q12 0 14 8 h-44 z" fill="#f3f6fb"/><path d="M-21 6 h44 v3 h-44z" fill="#d8dee8"/><path d="M-21 -11 h26 q10 0 15 9 h-41z" fill="#ffffff"/><path d="M-21 -2 h45 v2.2 h-45z" fill="#d7263d"/><path d="M-21 1.6 h45 v1.4 h-45z" fill="#2b5bb5"/><path d="M8 -9.6 q7 .6 11 6.8 h-11z" fill="#1d2b44"/>${[-18,-11,-4,2].map(x=>`<rect x="${x}" y="-8.6" width="5" height="4.2" rx="1" fill="#1d2b44"/>`).join('')}<circle cx="21.6" cy="2.4" r="1" fill="#fff6b0"/><rect x="-21" y="9" width="44" height="1.6" fill="#596579"/><g fill="#2a3242"><circle cx="-15" cy="11" r="2.2"/><circle cx="-9" cy="11" r="2.2"/><circle cx="11" cy="11" r="2.2"/><circle cx="17" cy="11" r="2.2"/><\/g><\/g>`,
+ camel:`<g class="vb camel"><g transform="translate(-14 3) scale(.62)" opacity=".85">${'<g class="lg"><rect x="-8" y="2" width="2.6" height="10" rx="1.2" fill="#9a6a34"/><\/g><g class="lg b"><rect x="5" y="2" width="2.6" height="10" rx="1.2" fill="#9a6a34"/><\/g><path d="M-11 3 q0-9 6-9 q3-6 6 0 q3-5 6 0 q4 0 5 6 q4-1 5-8 l2-6 q3-1 4 1 l-1 3 q-2 11-8 14 h-21 q-4 0-4-1z" fill="#b57d3f"/>'}<\/g><g class="lg"><rect x="-7" y="2" width="2.8" height="11" rx="1.3" fill="#a87436"/><\/g><g class="lg b"><rect x="-3" y="2" width="2.8" height="11" rx="1.3" fill="#a87436"/><\/g><g class="lg"><rect x="6" y="2" width="2.8" height="11" rx="1.3" fill="#a87436"/><\/g><g class="lg b"><rect x="10" y="2" width="2.8" height="11" rx="1.3" fill="#a87436"/><\/g><path d="M-10 3 q0-9 6-9 q3-7 7 0 q3-6 7 0 q4 0 5 6 q4-1 5-9 l2-6 q4-1 5 2 l-1 3 q-2 12-9 15 h-23 q-4 0-4-2z" fill="#c98d48"/><path d="M-4 -5 q4 -3 8 0 l-1 4 h-6z" fill="#d7263d"/><path d="M-3.4 -3.6 h6.8" stroke="#ffd34d" stroke-width=".9"/><circle cx="20.3" cy="-13.2" r=".8" fill="#2a1a10"/><path d="M-10 0 q-3 1 -3 5" stroke="#9a6a34" stroke-width="1.2" fill="none"/><\/g>`,
+ jeep:`<g class="vb"><rect x="-19" y="-4" width="38" height="11" rx="2.6" fill="#f7c51e"/><path d="M-12 -4 v-8.5 q0-1.5 1.5-1.5 h15 q1.4 0 2.2 1.3 l4.3 8.7z" fill="#f7c51e"/><path d="M-9.6 -5 v-6.4 h6.4 v6.4z M-1.6 -5 v-6.4 h5.2 l3.2 6.4z" fill="#1d2b44"/><rect x="-19" y="1" width="38" height="1.4" fill="#d9a40f"/><rect x="-22.5" y="-6" width="4" height="10" rx="2" fill="#2a2a2a"/><circle cx="17.6" cy="-1.4" r="1.3" fill="#fff6b0"/><rect x="17" y="3.6" width="3.4" height="2.2" rx=".6" fill="#3a3a3a"/><g class="wh"><circle cx="-11" cy="8" r="4.6" fill="#1b1b1b"/><circle cx="-11" cy="8" r="1.8" fill="#9aa3b0"/><rect x="-11.4" y="4" width=".8" height="8" fill="#555"/><\/g><g class="wh"><circle cx="11" cy="8" r="4.6" fill="#1b1b1b"/><circle cx="11" cy="8" r="1.8" fill="#9aa3b0"/><rect x="10.6" y="4" width=".8" height="8" fill="#555"/><\/g><\/g>`,
+ car:`<g class="vb"><path d="M-18 6 q0-8 6-9 l5-6 q1.5-1.6 4-1.6 h8 q2.4 0 4 1.8 l4.6 5.8 q6 .4 6.4 9z" fill="#e2262f"/><path d="M-5.6 -3 l3.4-4.6 h5.4 v4.6z M5 -3 v-4.6 h3.6 q1 0 1.8.8 l3.2 3.8z" fill="#cfe8ff"/><rect x="-18" y="2" width="38" height="1.3" fill="#b31a22"/><circle cx="18.6" cy="1.4" r="1.2" fill="#fff6b0"/><rect x="-18.6" y="0" width="1.6" height="2" fill="#ffb3b3"/><g class="wh"><circle cx="-10" cy="7" r="4" fill="#1b1b1b"/><circle cx="-10" cy="7" r="1.6" fill="#c9d0da"/><rect x="-10.35" y="3.4" width=".7" height="7.2" fill="#666"/><\/g><g class="wh"><circle cx="11" cy="7" r="4" fill="#1b1b1b"/><circle cx="11" cy="7" r="1.6" fill="#c9d0da"/><rect x="10.65" y="3.4" width=".7" height="7.2" fill="#666"/><\/g><\/g>`};
+const VEH_FX=`<g class="arr"><circle r="20" fill="none" stroke="#ffd34d" stroke-width="2"/><circle r="20" fill="none" stroke="#ffd34d" stroke-width="2"/><\/g><g class="fire"><g class="fr"><circle r="23" fill="none" stroke="#ff7a1a" stroke-width="2.4" stroke-dasharray="5 4" opacity=".9"/><\/g>${[0,60,120,180,240,300].map(a=>`<g transform="rotate(${a}) translate(0 -24)"><path class="ff" d="M0 3 q-4-3 0-9 q4 6 0 9z" fill="#ffb02e"/><\/g>`).join('')}<\/g><g class="spd" stroke="#bff6ff" stroke-width="1.6" stroke-linecap="round"><path d="M-26 -6 h-12"/><path d="M-28 0 h-16"/><path d="M-26 6 h-10"/><\/g><g class="smk" fill="#d6dbe4"><circle cx="-22" cy="6" r="4"/><circle cx="-28" cy="2" r="3"/><circle cx="-25" cy="-2" r="2.4"/><\/g>`;
+function vehKind(){try{const C=TRIP.cities,km=tripKm(),ci=cityIdx(km),c=CITY[Math.min(ci,C.length-1)][1];
+ if(c==='Çin')return'train';if(['Kazakistan','Kırgızistan','Özbekistan','Türkmenistan','İran'].includes(c))return'camel';if(c==='Türkiye')return'jeep';return'car'}catch(e){return'car'}}
+let vehCur='',vehFlip=1;
+function vehSet(){const g=document.getElementById('tVeh');if(!g)return;const k=vehKind();
+ if(k!==vehCur||!g.firstChild){vehCur=k;g.innerHTML=VEH_FX+`<g class="vj">${VEH[k]}<\/g>`;const s=document.getElementById('tripSvg');if(s)s.classList.add('vehOn')}
+ const a=(tripAng-90)*Math.PI/180,dx=Math.cos(a);if(Math.abs(dx)>.12)vehFlip=dx<0?-1:1;
+ const ar=document.getElementById('tArrow'),sc=ar?(+ar.getAttribute('data-s')||1):1;
+ g.setAttribute('transform',`scale(1,${(1/tripCos).toFixed(4)}) scale(${sc}) translate(0 -6) scale(${vehFlip},1)`);
+ try{const C=TRIP.cities,km=tripKm(),ci=cityIdx(km),nx=Math.min(ci+1,C.length-1),toNext=C[nx][2]-km;g.classList.toggle('near',km<TRIP.total&&toNext>0&&toNext<=12)}catch(e){}
+ g.classList.toggle('onfire',(S.streak||0)>=5)}
+function vehReact(kind){const g=document.getElementById('tVeh');if(!g)return;g.classList.remove('boost','skid');void g.getBBox;requestAnimationFrame(()=>{g.classList.add(kind);clearTimeout(g._rt);g._rt=setTimeout(()=>g.classList.remove(kind),1050)});vehSet()}
+try{const _ta=tripArrow;tripArrow=function(){const x=_ta.apply(this,arguments);vehSet();return x}}catch(e){}
+try{const _an=answer;answer=function(){const s0=S.streak,q0=S.qn;const x=_an.apply(this,arguments);if(S.qn>q0)setTimeout(()=>vehReact(S.streak>s0?'boost':'skid'),60);return x}}catch(e){}
 </script>
 <script>if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})</script>
 </body></html>
