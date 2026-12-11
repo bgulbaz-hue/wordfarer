@@ -2277,7 +2277,10 @@ const LMC=[{"name": "Isaac Newton", "st": "last seen 1727", "m": [{"en": "Congra
 .lmban .bt b{color:#25d366;font-weight:700;letter-spacing:.2px}
 .lmban .bn{font-weight:700;font-size:14.5px}
 .lmban .bm{font-size:13.5px;color:#d1d7db;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#lmOv{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:#0b141a;color:#e9edef;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;animation:lmIn .28s ease-out}
+#lmOv{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0b141a;color:#e9edef;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+#lmOv .ph{position:relative;display:flex;flex-direction:column;width:100%;height:100%;background:#0b141a;overflow:hidden;animation:lmIn .28s ease-out}
+#lmOv .sb,#lmOv .isl,#lmOv .hb{display:none}
+@media (min-width:521px){#lmOv{background:rgba(6,4,16,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}#lmOv .ph{width:min(390px,calc((100vh - 40px)*.462));height:min(844px,calc(100vh - 40px));border-radius:52px;border:11px solid #121316;outline:2px solid #3a3d44;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.06)}#lmOv .sb{display:flex;flex:none;justify-content:space-between;align-items:center;height:44px;padding:4px 26px 0 30px;background:#202c33;font-weight:600;font-size:15px;color:#fff}#lmOv .sb .ic{display:flex;gap:6px;align-items:center}#lmOv .isl{display:block;position:absolute;top:10px;left:50%;transform:translateX(-50%);width:108px;height:31px;border-radius:20px;background:#000;z-index:3}#lmOv .hd{padding-top:6px!important}#lmOv .hb{display:block;position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:128px;height:5px;border-radius:3px;background:rgba(255,255,255,.55)}#lmOv .ft{padding-bottom:22px!important}}
 @keyframes lmIn{from{transform:translateY(24px);opacity:0}}
 #lmOv .hd{flex:none;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px 6px;background:#202c33;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 #lmOv .bk{background:none;border:0;color:#e9edef;font-size:26px;line-height:1;padding:4px 8px;cursor:pointer}
@@ -2327,15 +2330,16 @@ function lmNotify(){const dd=lmDay(1);if(!dd)return;const c=LMC[dd.lw];if(typeof
 function lmOpen(){const dd=lmDay(1);if(!dd)return;const i=dd.lw,c=LMC[i],seen=!!dd.lr;
  const old=document.getElementById('lmOv');if(old)old.remove();
  const ov=document.createElement('div');ov.id='lmOv';ov.dir='ltr';
- ov.innerHTML=`<div class="hd"><button class="bk" aria-label="←">‹<\/button>${lmAv(i,40)}<div><div class="hn" lang="en">${esc(c.name)}<\/div><div class="hs" lang="en">${esc(c.st)}<\/div><\/div><\/div>
+ const sig='<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/><\/svg>',wifi='<svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5l2.4-2.9a3.6 3.6 0 0 0-4.8 0Z M2.6 5.6a8 8 0 0 1 10.8 0l1.6-1.9a10.6 10.6 0 0 0-14 0Z M4.1 7.4a5.8 5.8 0 0 1 7.8 0l1.5-1.8a8.2 8.2 0 0 0-10.8 0Z" fill="#fff"/><\/svg>',bat='<svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#fff" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.6" fill="#fff"/><rect x="23.5" y="4" width="1.6" height="4" rx=".8" fill="#fff" opacity=".45"/><\/svg>';
+ ov.innerHTML=`<div class="ph"><div class="isl"><\/div><div class="sb"><span>${lmTime()}<\/span><span class="ic">${sig}${wifi}${bat}<\/span><\/div><div class="hd"><button class="bk" aria-label="←">‹<\/button>${lmAv(i,40)}<div><div class="hn" lang="en">${esc(c.name)}<\/div><div class="hs" lang="en">${esc(c.st)}<\/div><\/div><\/div>
  <div class="bd"><div class="dc">${esc(t('Bugün'))}<\/div><div class="ei">🔒 <span lang="en">London is calling<\/span> · ${esc(t("Londra'dan mesaj"))}<\/div><div class="ms"><\/div><\/div>
- <div class="ft"><button class="ch rp" lang="en" ${dd.lme?'disabled':''}>See you in London! 👋<\/button><button class="ch tg">🌐 ${esc(t('Çeviriyi göster'))}<\/button><div class="nx" dir="auto">${esc(t("Yarın Londra'dan başka biri yazacak."))}<\/div><\/div>`;
+ <div class="ft"><button class="ch rp" lang="en" ${dd.lme?'disabled':''}>See you in London! 👋<\/button><button class="ch tg">🌐 ${esc(t('Çeviriyi göster'))}<\/button><div class="nx" dir="auto">${esc(t("Yarın Londra'dan başka biri yazacak."))}<\/div><\/div><div class="hb"><\/div><\/div>`;
  document.body.appendChild(ov);
  const ms=ov.querySelector('.ms'),bd=ov.querySelector('.bd'),hs=ov.querySelector('.hs'),tm=lmTime(dd.lt);
  const bub=b=>{const e=document.createElement('div');e.className='b';e.innerHTML=`<span lang="en">${esc(b.en)}<\/span><span class="tm">${tm}<\/span><div class="tr" dir="auto">${esc(lmTr(b))}<\/div>`;return e};
  const me=(anim)=>{const e=document.createElement('div');e.className='b me';e.innerHTML=`<span lang="en">See you in London! 👋<\/span><span class="tm">${lmTime(dd.lme)}<span class="tk${anim?' g':''}">✓✓<\/span><\/span>`;ms.appendChild(e);if(anim)setTimeout(()=>e.querySelector('.tk').classList.remove('g'),900);bd.scrollTop=bd.scrollHeight};
  const close=()=>{ov.remove();if(typeof render==='function')try{render()}catch(e){}};
- ov.querySelector('.bk').onclick=close;
+ ov.querySelector('.bk').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};
  ov.querySelector('.tg').onclick=e=>{const on=ov.classList.toggle('trn');e.currentTarget.innerHTML='🌐 '+esc(t(on?'Çeviriyi gizle':'Çeviriyi göster'))};
  ov.querySelector('.rp').onclick=e=>{e.currentTarget.disabled=true;dd.lme=Date.now();persist();me(true)};
  if(seen){c.m.forEach(b=>ms.appendChild(bub(b)));if(dd.lme)me(false);return}
