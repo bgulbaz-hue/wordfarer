@@ -2452,7 +2452,7 @@ const VEH={
  car:`<g class="vb"><path d="M-18 6 q0-8 6-9 l5-6 q1.5-1.6 4-1.6 h8 q2.4 0 4 1.8 l4.6 5.8 q6 .4 6.4 9z" fill="#e2262f"/><path d="M-5.6 -3 l3.4-4.6 h5.4 v4.6z M5 -3 v-4.6 h3.6 q1 0 1.8.8 l3.2 3.8z" fill="#cfe8ff"/><rect x="-18" y="2" width="38" height="1.3" fill="#b31a22"/><circle cx="18.6" cy="1.4" r="1.2" fill="#fff6b0"/><rect x="-18.6" y="0" width="1.6" height="2" fill="#ffb3b3"/><g class="wh"><circle cx="-10" cy="7" r="4" fill="#1b1b1b"/><circle cx="-10" cy="7" r="1.6" fill="#c9d0da"/><rect x="-10.35" y="3.4" width=".7" height="7.2" fill="#666"/><\/g><g class="wh"><circle cx="11" cy="7" r="4" fill="#1b1b1b"/><circle cx="11" cy="7" r="1.6" fill="#c9d0da"/><rect x="10.65" y="3.4" width=".7" height="7.2" fill="#666"/><\/g><\/g>`};
 const VEH_FX=`<g class="arr"><circle r="20" fill="none" stroke="#ffd34d" stroke-width="2"/><circle r="20" fill="none" stroke="#ffd34d" stroke-width="2"/><\/g><g class="fire"><g class="fr"><circle r="23" fill="none" stroke="#ff7a1a" stroke-width="2.4" stroke-dasharray="5 4" opacity=".9"/><\/g>${[0,60,120,180,240,300].map(a=>`<g transform="rotate(${a}) translate(0 -24)"><path class="ff" d="M0 3 q-4-3 0-9 q4 6 0 9z" fill="#ffb02e"/><\/g>`).join('')}<\/g><g class="spd" stroke="#bff6ff" stroke-width="1.6" stroke-linecap="round"><path d="M-26 -6 h-12"/><path d="M-28 0 h-16"/><path d="M-26 6 h-10"/><\/g><g class="smk" fill="#d6dbe4"><circle cx="-22" cy="6" r="4"/><circle cx="-28" cy="2" r="3"/><circle cx="-25" cy="-2" r="2.4"/><\/g>`;
 function vehKind(){try{const C=TRIP.cities,km=tripKm(),ci=cityIdx(km),c=CITY[Math.min(ci,C.length-1)][1];
- if(c==='Çin')return'train';if(['Kazakistan','Kırgızistan','Özbekistan','Türkmenistan','İran'].includes(c))return'camel';if(c==='Türkiye')return'jeep';return'car'}catch(e){return'car'}}
+ if(c==='Çin')return'jeep';if(['Kazakistan','Kırgızistan','Özbekistan','Türkmenistan','İran'].includes(c))return'camel';if(c==='Türkiye')return'jeep';return'car'}catch(e){return'car'}}
 let vehCur='',vehFlip=1;
 function vehSet(){const g=document.getElementById('tVeh');if(!g)return;const k=vehKind();
  if(k!==vehCur||!g.firstChild){vehCur=k;g.innerHTML=VEH_FX+`<g class="vj">${VEH[k]}<\/g>`;const s=document.getElementById('tripSvg');if(s)s.classList.add('vehOn')}
@@ -2464,6 +2464,88 @@ function vehSet(){const g=document.getElementById('tVeh');if(!g)return;const k=v
 function vehReact(kind){const g=document.getElementById('tVeh');if(!g)return;g.classList.remove('boost','skid');void g.getBBox;requestAnimationFrame(()=>{g.classList.add(kind);clearTimeout(g._rt);g._rt=setTimeout(()=>g.classList.remove(kind),1050)});vehSet()}
 try{const _ta=tripArrow;tripArrow=function(){const x=_ta.apply(this,arguments);vehSet();return x}}catch(e){}
 try{const _an=answer;answer=function(){const s0=S.streak,q0=S.qn;const x=_an.apply(this,arguments);if(S.qn>q0)setTimeout(()=>vehReact(S.streak>s0?'boost':'skid'),60);return x}}catch(e){}
+
+// ---------- Harita: arazi katmanı, yol işaretleri, gökyüzü hareketi, kamera takibi ----------
+(function(){const st=document.createElement('style');st.textContent=`
+#tTerr{pointer-events:none}
+#tripSvg.zfar #tTerr,#tripSvg.zfar #tSky{display:none}
+#tripSvg.zmid #tTerr .sg,#tripSvg.zmid #tTerr .ks{display:none}
+#tTerr .wb{transform-box:fill-box;transform-origin:center;animation:tSpin 4s linear infinite}
+@keyframes tSpin{to{transform:rotate(360deg)}}
+#tTerr .fl{transform-box:fill-box;transform-origin:0 50%;animation:tFlag 1.2s ease-in-out infinite alternate}
+@keyframes tFlag{to{transform:skewY(-12deg) scaleX(.9)}}
+#tSky{pointer-events:none}
+#tSky .cl{animation:tCloud 70s linear infinite}
+#tSky .cl.b{animation-duration:95s;animation-delay:-30s}
+@keyframes tCloud{from{transform:translateX(-260px)}to{transform:translateX(260px)}}
+#tSky .bd{animation:tBird 26s linear infinite}
+#tSky .bd.b{animation-duration:34s;animation-delay:-12s}
+@keyframes tBird{from{transform:translate(220px,40px)}to{transform:translate(-260px,-60px)}}
+#tSky .wg{transform-box:fill-box;transform-origin:center;animation:tWing .5s ease-in-out infinite alternate}
+@keyframes tWing{to{transform:scaleY(.35)}}
+`;document.head.appendChild(st)})();
+const TSYM=`<g id="sMt"><path d="M-20 2 L-6 -18 L2 -8 L8 -14 L20 2Z" fill="#2b3a55"/><path d="M-6 -18 L-2 -12 L-6 -10 L-9 -13Z M8 -14 L11 -9 L7 -8Z" fill="#dfe8f5" opacity=".85"/><path d="M-6 -18 L-4 2 L-20 2Z" fill="#22304a"/><\/g>
+<g id="sDn"><path d="M-18 2 Q-8 -8 2 2Z" fill="#6b5a3a"/><path d="M-4 2 Q6 -6 16 2Z" fill="#7d6943"/><path d="M-12 -1 Q-6 -5 0 -1" stroke="#a48c5a" stroke-width=".8" fill="none"/><\/g>
+<g id="sTr"><rect x="-.8" y="-3" width="1.6" height="5" fill="#4a3826"/><circle cy="-8" r="5.6" fill="#1f5a45"/><circle cx="-2" cy="-10" r="2.6" fill="#2a7258"/><\/g>
+<g id="sPn"><rect x="-.8" y="-2" width="1.6" height="4" fill="#4a3826"/><path d="M0 -18 L6 -2 L-6 -2Z" fill="#1c4d3b"/><path d="M0 -18 L6 -2 L0 -2Z" fill="#163f30"/><\/g>
+<g id="sPp"><rect x="-.6" y="-3" width="1.2" height="5" fill="#4a3826"/><ellipse cy="-11" rx="2.8" ry="9" fill="#2e6b3e"/><\/g>
+<g id="sFd"><path d="M-16 -2 L-2 -8 L16 -2 L2 6Z" fill="#2a4a2c" opacity=".7"/><path d="M-9 -5 L9 1 M-5 -6.6 L12 -.4 M-12 -3.4 L5 2.8" stroke="#3d6a3a" stroke-width=".8" opacity=".8"/><\/g>
+<g id="sFy"><path d="M-16 -2 L-2 -8 L16 -2 L2 6Z" fill="#6a5a2a" opacity=".65"/><path d="M-9 -5 L9 1 M-5 -6.6 L12 -.4 M-12 -3.4 L5 2.8" stroke="#8a7638" stroke-width=".8" opacity=".8"/><\/g>
+<g id="sGr"><path d="M-5 1 L-3 -4 L-2 1 L0 -6 L1 1 L3 -4 L5 1Z" fill="#3c5a34"/><\/g>
+<g id="sYt"><path d="M-8 2 V-3 Q0 -12 8 -3 V2Z" fill="#e8e2d2"/><path d="M-8 -3 Q0 -12 8 -3" stroke="#b9332e" stroke-width="1.4" fill="none"/><rect x="-1.6" y="-3" width="3.2" height="5" fill="#8a4b2a"/><\/g>
+<g id="sPg"><rect x="-5" y="-6" width="10" height="8" fill="#7a2a24"/><path d="M-10 -6 Q0 -10 10 -6 L7 -9 H-7Z" fill="#2c3a3a"/><rect x="-4" y="-15" width="8" height="7" fill="#7a2a24"/><path d="M-8.5 -15 Q0 -19 8.5 -15 L6 -18 H-6Z" fill="#2c3a3a"/><rect x="-3" y="-23" width="6" height="6" fill="#7a2a24"/><path d="M-7 -23 Q0 -27 7 -23 L5 -26 H-5Z" fill="#2c3a3a"/><path d="M0 -30 V-26" stroke="#e7b84a" stroke-width="1"/><\/g>
+<g id="sDm"><rect x="-9" y="-6" width="18" height="8" fill="#c9b48a"/><path d="M-6 -6 Q0 -18 6 -6Z" fill="#2f8f9a"/><rect x="-12" y="-16" width="2.6" height="18" fill="#c9b48a"/><rect x="9.4" y="-16" width="2.6" height="18" fill="#c9b48a"/><path d="M-12 -16 L-10.7 -19 L-9.4 -16Z M9.4 -16 L10.7 -19 L12 -16Z" fill="#2f8f9a"/><\/g>
+<g id="sPl"><path d="M0 2 Q1 -8 0 -14" stroke="#6a4a2a" stroke-width="1.4" fill="none"/><path d="M0 -14 Q-7 -16 -8 -10 M0 -14 Q7 -16 8 -10 M0 -14 Q-4 -19 -6 -17 M0 -14 Q4 -19 6 -17" stroke="#2f7a46" stroke-width="2" fill="none" stroke-linecap="round"/><\/g>
+<g id="sHl"><path d="M-20 2 Q-10 -10 0 -3 Q8 -9 20 2Z" fill="#26402e"/><\/g>
+<g id="sCh"><path d="M-3.4 2 L-2 -12 Q0 -14 2 -12 L3.4 2Z" fill="#b08a62"/><ellipse cy="-13" rx="3.6" ry="2" fill="#7a5a3a"/><\/g>
+<g id="sHs"><rect x="-5" y="-4" width="10" height="6" fill="#d9cfbd"/><path d="M-6.5 -4 L0 -10 L6.5 -4Z" fill="#b3402f"/><rect x="-1" y="-1" width="2" height="3" fill="#5a3a2a"/><\/g>
+<g id="sCs"><rect x="-8" y="-10" width="16" height="12" fill="#6f7488"/><rect x="-12" y="-16" width="6" height="18" fill="#7e8398"/><rect x="6" y="-16" width="6" height="18" fill="#7e8398"/><path d="M-12 -16 l3 -5 l3 5Z M6 -16 l3 -5 l3 5Z" fill="#3f4a6a"/><path d="M-12 -16 v-1 h1.5 v1 h1.5 v-1 h1.5 v1" stroke="#7e8398" fill="none"/><rect x="-2" y="-4" width="4" height="6" rx="2" fill="#2a2e3c"/><path d="M9 -21 V-27" stroke="#ccc" stroke-width=".6"/><path class="fl" d="M9 -27 h5 l-1 1.5 l1 1.5 h-5Z" fill="#d7263d"/><\/g>
+<g id="sWm"><path d="M-3 2 L-1.6 -14 H1.6 L3 2Z" fill="#cfd4de"/><g transform="translate(0 -14)"><g class="wb"><path d="M0 0 L-1 -11 L1 -11Z M0 0 L10 5 L9 7Z M0 0 L-9 7 L-10 5Z" fill="#eef2f8"/><circle r="1.4" fill="#9aa3b0"/><\/g><\/g><\/g>
+<g id="sWl"><path d="M-40 0 L40 0" stroke="#9c8a66" stroke-width="3.4"/><path d="M-40 -2 L40 -2" stroke="#b8a47a" stroke-width="1.2" stroke-dasharray="2 2"/>${[-34,-12,10,32].map(x=>`<rect x="${x-2.5}" y="-7" width="5" height="7" fill="#a8956c"/>`).join('')}<\/g>
+<g id="sSg"><rect x="-.6" y="-10" width="1.2" height="12" fill="#9aa3b0"/><rect x="-1" y="-21" width="29" height="11" rx="2" fill="#13804b" stroke="#eaf6ee" stroke-width=".7"/><\/g>`;
+function tRng(s){return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function tRegion(km){const ci=cityIdx(km),c=CITY[ci][1];if(c==='Çin')return ci<4?'cnE':'cnW';if(c==='Kazakistan'||c==='Kırgızistan')return'st';if(['Özbekistan','Türkmenistan','İran'].includes(c))return'ds';if(c==='Türkiye')return'tr';if(c==='Birleşik Krallık')return'uk';if(['Almanya','Belçika','Fransa'].includes(c))return'eu2';return'eu'}
+const TMIX={cnE:[['sFd',3],['sTr',3],['sFy',2],['sHl',1],['sPg',.25]],cnW:[['sMt',4],['sDn',3],['sGr',2],['sYt',.3]],st:[['sGr',4],['sMt',2],['sYt',1.2],['sHl',1]],ds:[['sDn',5],['sGr',1],['sPl',.6]],tr:[['sHl',3],['sFy',3],['sPp',2.4],['sCh',.6],['sHs',.6]],eu:[['sPn',4],['sTr',2],['sFd',2],['sHs',1.4],['sCs',.25]],eu2:[['sFd',3],['sTr',2],['sHs',1.6],['sWm',.9],['sPn',1]],uk:[['sHl',3],['sTr',2],['sFd',2],['sHs',1.4],['sCs',.3]]};
+function tPick(mix,r){let tot=0;for(const m of mix)tot+=m[1];let x=r*tot;for(const m of mix){x-=m[1];if(x<=0)return m[0]}return mix[0][0]}
+function tLand(){const ps=[...document.querySelectorAll('#tripSvg .t-land path')];return(x,y)=>{if(!ps.length||!ps[0].isPointInFill)return true;let pt;try{pt=new DOMPoint(x,y)}catch(e){return true}for(const p of ps){try{if(p.isPointInFill(pt))return true}catch(e){return true}}return false}}
+function terrainBuild(){const svg=document.getElementById('tripSvg');if(!svg||svg.querySelector('#tTerr'))return;const rt=svg.querySelector('.t-route');if(!rt)return;
+ const R=TRIP.route,C=TRIP.cities,rnd=tRng(20261212),onLand=tLand();
+ const near=(x,y,lim)=>{for(let i=0;i<R.length;i+=2){const dx=R[i][0]-x,dy=R[i][1]-y;if(dx*dx+dy*dy<lim*lim)return true}return false};
+ const nearCity=(x,y,lim)=>C.some(c=>(c[0]-x)**2+(c[1]-y)**2<lim*lim);
+ const chunks=[];let cur=null;
+ const add=(x,y,s,sym,sc,extra)=>{if(!cur||cur.n>=60){cur={x0:x,x1:x,y0:y,y1:y,n:0,h:''};chunks.push(cur)}cur.x0=Math.min(cur.x0,x);cur.x1=Math.max(cur.x1,x);cur.y0=Math.min(cur.y0,y);cur.y1=Math.max(cur.y1,y);cur.n++;cur.h+=extra||`<use href="#${sym}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sc.toFixed(2)})"${s?` class="${s}"`:''}/>`};
+ for(let km=10;km<TRIP.total-10;km+=12){const p=posAt(km),a=R[p[2]],b=R[Math.min(p[2]+1,R.length-1)];let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const nx=-dy,ny=dx;const reg=tRegion(km),mix=TMIX[reg];
+  const n=2+(rnd()<.6?1:0)+(rnd()<.35?1:0);
+  for(let k=0;k<n;k++){const side=rnd()<.5?-1:1,d=34+Math.pow(rnd(),1.5)*290,along=(rnd()-.5)*12;const x=p[0]+nx*d*side+dx*along,y=p[1]+ny*d*side+dy*along;
+   if(near(x,y,26)||nearCity(x,y,40)||!onLand(x,y))continue;const sym=tPick(mix,rnd());const big=sym==='sMt'||sym==='sHl';add(x,y,'',sym,(big?2.2+rnd()*1.8:1.6+rnd()*.9))}
+  // kilometre taşları
+  if(km%36<12){const s=(Math.round(km/48)%2)?1:-1;add(p[0]+nx*9*s,p[1]+ny*9*s,'',null,1,`<rect class="ks" x="${(p[0]+nx*9*s-.9).toFixed(1)}" y="${(p[1]+ny*9*s-2.6).toFixed(1)}" width="1.8" height="3.2" rx=".5" fill="#e9edf5" opacity=".75"/>`)}
+ }
+ // yol tabelaları: ~160 km'de bir, sıradaki şehri ve uzaklığını gösterir
+ for(let km=60;km<TRIP.total-30;km+=160){const ci=cityIdx(km),nx=Math.min(ci+1,C.length-1),left=C[nx][2]-km;if(left<35||km-C[ci][2]<25)continue;const p=posAt(km),a=R[p[2]],b=R[Math.min(p[2]+1,R.length-1)];let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy)||1;const x=p[0]-dy/L*22,y=p[1]+dx/L*22;
+  const nm=cname(nx);const w=Math.max(26,nm.length*4.6+20);
+  add(x,y,'',null,1,`<g class="sg" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(1.9)"><rect x="-.6" y="-10" width="1.2" height="12" fill="#9aa3b0"/><rect x="-1" y="-21" width="${w.toFixed(0)}" height="11" rx="2" fill="#13804b" stroke="#eaf6ee" stroke-width=".7"/><text x="2" y="-13.2" font-size="6.4" font-weight="800" fill="#fff" font-family="Arial,sans-serif">${esc(nm)} <tspan fill="#ffd34d">${Math.round(left)} km<\/tspan><\/text><\/g>`)}
+ // simge yapılar
+ const lm=[[3,'sPg',3.2,52,-40],[0,'sPg',2.8,-48,-34],[13,'sDm',3.2,48,-34],[14,'sDm',2.6,-44,-30],[24,'sDm',3.4,-52,-40],[30,'sCs',2.8,46,-34],[31,'sCs',2.6,-46,-32],[37,'sCs',2.4,42,-34]];
+ for(const [ci,sym,sc,ox,oy] of lm){if(!C[ci])continue;add(C[ci][0]+ox,C[ci][1]+oy,'',sym,sc)}
+ {const c=C[5];if(c){const p=posAt(c[2]+8),q=posAt(c[2]+14);const ang=Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI+90;add(p[0],p[1],'',null,1,`<use href="#sWl" transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${ang.toFixed(1)}) scale(3)"/>`)}}
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='tTerr';
+ g.innerHTML=`<defs>${TSYM}<\/defs>`+chunks.map((c,i)=>`<g class="tc" data-b="${(c.x0-60).toFixed(0)},${(c.y0-60).toFixed(0)},${(c.x1+60).toFixed(0)},${(c.y1+60).toFixed(0)}">${c.h}<\/g>`).join('');
+ rt.parentNode.insertBefore(g,rt);
+ // gökyüzü: bulut gölgeleri ve kuş sürüleri (araca yakın)
+ const sky=document.createElementNS('http://www.w3.org/2000/svg','g');sky.id='tSky';let sh='';
+ for(let km=40;km<TRIP.total;km+=210){const p=posAt(km);const ox=(rnd()-.5)*500,oy=(rnd()-.5)*360,sc=.8+rnd()*1.2;sh+=`<g transform="translate(${(p[0]+ox).toFixed(0)} ${(p[1]+oy).toFixed(0)}) scale(${sc.toFixed(2)})"><g class="cl${rnd()<.5?' b':''}"><ellipse rx="70" ry="26" fill="#000" opacity=".09"/><ellipse cx="22" cy="-8" rx="40" ry="18" fill="#000" opacity=".06"/><ellipse cx="-10" cy="-34" rx="58" ry="20" fill="#e8f1ff" opacity=".07"/><ellipse cx="14" cy="-42" rx="34" ry="14" fill="#e8f1ff" opacity=".06"/><\/g><\/g>`;
+  if(rnd()<.55){const bx=p[0]+(rnd()-.5)*300,by=p[1]+(rnd()-.5)*200;sh+=`<g transform="translate(${bx.toFixed(0)} ${by.toFixed(0)})"><g class="bd${rnd()<.5?' b':''}">${[[0,0],[-9,-5],[-9,5],[-18,-10]].map(([x,y])=>`<g transform="translate(${x} ${y})"><path class="wg" d="M-3 0 Q-1.5 -2 0 0 Q1.5 -2 3 0" stroke="#dfe6f2" stroke-width="1" fill="none" opacity=".75"/><\/g>`).join('')}<\/g><\/g>`}}
+ sky.innerHTML=sh;const cities=svg.querySelector('#tCities');svg.insertBefore(sky,cities||null);
+ tCull(svg)}
+function tCull(svg){const vb=(svg.getAttribute('viewBox')||'').split(/\s+/).map(Number);if(vb.length<4)return;const m=vb[2]*.15,x0=vb[0]-m,y0=vb[1]-vb[3]*.6,x1=vb[0]+vb[2]+m,y1=vb[1]+vb[3]*1.6;
+ svg.querySelectorAll('#tTerr .tc').forEach(g=>{const b=g.dataset.b.split(',').map(Number);const v=!(b[2]<x0||b[0]>x1||b[3]<y0||b[1]>y1);if(g._v!==v){g._v=v;g.style.display=v?'':'none'}})}
+try{const _tb=tripBuild;tripBuild=function(){const x=_tb.apply(this,arguments);try{terrainBuild()}catch(e){console.warn('terrain',e)}return x}}catch(e){}
+try{const _tap=tripApply;tripApply=function(c){const x=_tap.apply(this,arguments);const svg=document.getElementById('tripSvg');if(svg){svg.classList.toggle('zmid',c.w>2600);tCull(svg)}return x}}catch(e){}
+// kamera takibi: daha yakın, gidiş yönüne bakan ve yumuşak
+let tFol=null;
+try{const _tf=tripFollow;tripFollow=function(km,w){if(w===1500)w=950;const base=_tf.call(this,km,w);try{const p=posAt(km),R=TRIP.route,a=R[p[2]],b=R[Math.min(p[2]+3,R.length-1)];let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy)||1;base.x+=dx/L*w*.16;base.y+=dy/L*w*.1}catch(e){}
+ if(tFol&&Math.abs(tFol.w-base.w)<1&&Math.hypot(tFol.x-base.x,tFol.y-base.y)<base.w*1.5){tFol={x:tFol.x+(base.x-tFol.x)*.06,y:tFol.y+(base.y-tFol.y)*.06,w:base.w}}else tFol={...base};return {...tFol}}}catch(e){}
 </script>
 <script>if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})</script>
 </body></html>
