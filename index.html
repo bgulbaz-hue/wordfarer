@@ -2467,7 +2467,7 @@ try{const _an=answer;answer=function(){const s0=S.streak,q0=S.qn;const x=_an.app
 
 // ---------- Harita: arazi katmanı, yol işaretleri, gökyüzü hareketi, kamera takibi ----------
 (function(){const st=document.createElement('style');st.textContent=`
-#tTerr{pointer-events:none}
+#tTerr{pointer-events:none;opacity:.6}
 #tripSvg.zfar #tTerr,#tripSvg.zfar #tSky{display:none}
 #tripSvg.zmid #tTerr .sg,#tripSvg.zmid #tTerr .ks{display:none}
 #tTerr .wb{transform-box:fill-box;transform-origin:center;animation:tSpin 4s linear infinite}
@@ -2505,7 +2505,7 @@ const TSYM=`<g id="sMt"><path d="M-20 2 L-6 -18 L2 -8 L8 -14 L20 2Z" fill="#2b3a
 <g id="sSg"><rect x="-.6" y="-10" width="1.2" height="12" fill="#9aa3b0"/><rect x="-1" y="-21" width="29" height="11" rx="2" fill="#13804b" stroke="#eaf6ee" stroke-width=".7"/><\/g>`;
 function tRng(s){return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 function tRegion(km){const ci=cityIdx(km),c=CITY[ci][1];if(c==='Çin')return ci<4?'cnE':'cnW';if(c==='Kazakistan'||c==='Kırgızistan')return'st';if(['Özbekistan','Türkmenistan','İran'].includes(c))return'ds';if(c==='Türkiye')return'tr';if(c==='Birleşik Krallık')return'uk';if(['Almanya','Belçika','Fransa'].includes(c))return'eu2';return'eu'}
-const TMIX={cnE:[['sFd',3],['sTr',3],['sFy',2],['sHl',1],['sPg',.25]],cnW:[['sMt',4],['sDn',3],['sGr',2],['sYt',.3]],st:[['sGr',4],['sMt',2],['sYt',1.2],['sHl',1]],ds:[['sDn',5],['sGr',1],['sPl',.6]],tr:[['sHl',3],['sFy',3],['sPp',2.4],['sCh',.6],['sHs',.6]],eu:[['sPn',4],['sTr',2],['sFd',2],['sHs',1.4],['sCs',.25]],eu2:[['sFd',3],['sTr',2],['sHs',1.6],['sWm',.9],['sPn',1]],uk:[['sHl',3],['sTr',2],['sFd',2],['sHs',1.4],['sCs',.3]]};
+const TMIX={cnE:[['sTr',3],['sHl',2],['sFd',1],['sPg',.3]],cnW:[['sMt',4],['sDn',3],['sGr',2],['sYt',.3]],st:[['sGr',4],['sMt',2],['sYt',1.2],['sHl',1]],ds:[['sDn',5],['sGr',1],['sPl',.6]],tr:[['sHl',3],['sPp',2.4],['sFy',1],['sCh',.8],['sHs',.5]],eu:[['sPn',4],['sTr',2],['sHs',1],['sFd',.8],['sCs',.25]],eu2:[['sTr',3],['sHs',1.2],['sWm',.8],['sPn',1.5],['sFd',.8]],uk:[['sHl',3],['sTr',2],['sHs',1],['sFd',.8],['sCs',.3]]};
 function tPick(mix,r){let tot=0;for(const m of mix)tot+=m[1];let x=r*tot;for(const m of mix){x-=m[1];if(x<=0)return m[0]}return mix[0][0]}
 function tLand(){const ps=[...document.querySelectorAll('#tripSvg .t-land path')];return(x,y)=>{if(!ps.length||!ps[0].isPointInFill)return true;let pt;try{pt=new DOMPoint(x,y)}catch(e){return true}for(const p of ps){try{if(p.isPointInFill(pt))return true}catch(e){return true}}return false}}
 function terrainBuild(){const svg=document.getElementById('tripSvg');if(!svg||svg.querySelector('#tTerr'))return;const rt=svg.querySelector('.t-route');if(!rt)return;
@@ -2514,15 +2514,15 @@ function terrainBuild(){const svg=document.getElementById('tripSvg');if(!svg||sv
  const nearCity=(x,y,lim)=>C.some(c=>(c[0]-x)**2+(c[1]-y)**2<lim*lim);
  const chunks=[];let cur=null;
  const add=(x,y,s,sym,sc,extra)=>{if(!cur||cur.n>=60){cur={x0:x,x1:x,y0:y,y1:y,n:0,h:''};chunks.push(cur)}cur.x0=Math.min(cur.x0,x);cur.x1=Math.max(cur.x1,x);cur.y0=Math.min(cur.y0,y);cur.y1=Math.max(cur.y1,y);cur.n++;cur.h+=extra||`<use href="#${sym}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sc.toFixed(2)})"${s?` class="${s}"`:''}/>`};
- for(let km=10;km<TRIP.total-10;km+=12){const p=posAt(km),a=R[p[2]],b=R[Math.min(p[2]+1,R.length-1)];let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const nx=-dy,ny=dx;const reg=tRegion(km),mix=TMIX[reg];
-  const n=2+(rnd()<.6?1:0)+(rnd()<.35?1:0);
-  for(let k=0;k<n;k++){const side=rnd()<.5?-1:1,d=34+Math.pow(rnd(),1.5)*290,along=(rnd()-.5)*12;const x=p[0]+nx*d*side+dx*along,y=p[1]+ny*d*side+dy*along;
-   if(near(x,y,26)||nearCity(x,y,40)||!onLand(x,y))continue;const sym=tPick(mix,rnd());const big=sym==='sMt'||sym==='sHl';add(x,y,'',sym,(big?2.2+rnd()*1.8:1.6+rnd()*.9))}
+ for(let km=10;km<TRIP.total-10;km+=30){const p=posAt(km),a=R[p[2]],b=R[Math.min(p[2]+1,R.length-1)];let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const nx=-dy,ny=dx;const reg=tRegion(km),mix=TMIX[reg];
+  const n=rnd()<.75?1:0;
+  for(let k=0;k<n;k++){const side=rnd()<.5?-1:1,d=70+rnd()*230,along=(rnd()-.5)*12;const x=p[0]+nx*d*side+dx*along,y=p[1]+ny*d*side+dy*along;
+   if(near(x,y,26)||nearCity(x,y,40)||!onLand(x,y))continue;const sym=tPick(mix,rnd());const big=sym==='sMt'||sym==='sHl';add(x,y,'',sym,(big?1.7+rnd()*.9:1.2+rnd()*.5))}
   // kilometre taşları
-  if(km%36<12){const s=(Math.round(km/48)%2)?1:-1;add(p[0]+nx*9*s,p[1]+ny*9*s,'',null,1,`<rect class="ks" x="${(p[0]+nx*9*s-.9).toFixed(1)}" y="${(p[1]+ny*9*s-2.6).toFixed(1)}" width="1.8" height="3.2" rx=".5" fill="#e9edf5" opacity=".75"/>`)}
+  if(false){const s=(Math.round(km/48)%2)?1:-1;add(p[0]+nx*9*s,p[1]+ny*9*s,'',null,1,`<rect class="ks" x="${(p[0]+nx*9*s-.9).toFixed(1)}" y="${(p[1]+ny*9*s-2.6).toFixed(1)}" width="1.8" height="3.2" rx=".5" fill="#e9edf5" opacity=".75"/>`)}
  }
  // yol tabelaları: ~160 km'de bir, sıradaki şehri ve uzaklığını gösterir
- for(let km=60;km<TRIP.total-30;km+=160){const ci=cityIdx(km),nx=Math.min(ci+1,C.length-1),left=C[nx][2]-km;if(left<35||km-C[ci][2]<25)continue;const p=posAt(km),a=R[p[2]],b=R[Math.min(p[2]+1,R.length-1)];let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy)||1;const x=p[0]-dy/L*22,y=p[1]+dx/L*22;
+ for(let km=120;km<TRIP.total-30;km+=420){const ci=cityIdx(km),nx=Math.min(ci+1,C.length-1),left=C[nx][2]-km;if(left<35||km-C[ci][2]<25)continue;const p=posAt(km),a=R[p[2]],b=R[Math.min(p[2]+1,R.length-1)];let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy)||1;const x=p[0]-dy/L*22,y=p[1]+dx/L*22;
   const nm=cname(nx);const w=Math.max(26,nm.length*4.6+20);
   add(x,y,'',null,1,`<g class="sg" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(1.9)"><rect x="-.6" y="-10" width="1.2" height="12" fill="#9aa3b0"/><rect x="-1" y="-21" width="${w.toFixed(0)}" height="11" rx="2" fill="#13804b" stroke="#eaf6ee" stroke-width=".7"/><text x="2" y="-13.2" font-size="6.4" font-weight="800" fill="#fff" font-family="Arial,sans-serif">${esc(nm)} <tspan fill="#ffd34d">${Math.round(left)} km<\/tspan><\/text><\/g>`)}
  // simge yapılar
@@ -2534,8 +2534,8 @@ function terrainBuild(){const svg=document.getElementById('tripSvg');if(!svg||sv
  rt.parentNode.insertBefore(g,rt);
  // gökyüzü: bulut gölgeleri ve kuş sürüleri (araca yakın)
  const sky=document.createElementNS('http://www.w3.org/2000/svg','g');sky.id='tSky';let sh='';
- for(let km=40;km<TRIP.total;km+=210){const p=posAt(km);const ox=(rnd()-.5)*500,oy=(rnd()-.5)*360,sc=.8+rnd()*1.2;sh+=`<g transform="translate(${(p[0]+ox).toFixed(0)} ${(p[1]+oy).toFixed(0)}) scale(${sc.toFixed(2)})"><g class="cl${rnd()<.5?' b':''}"><ellipse rx="70" ry="26" fill="#000" opacity=".09"/><ellipse cx="22" cy="-8" rx="40" ry="18" fill="#000" opacity=".06"/><ellipse cx="-10" cy="-34" rx="58" ry="20" fill="#e8f1ff" opacity=".07"/><ellipse cx="14" cy="-42" rx="34" ry="14" fill="#e8f1ff" opacity=".06"/><\/g><\/g>`;
-  if(rnd()<.55){const bx=p[0]+(rnd()-.5)*300,by=p[1]+(rnd()-.5)*200;sh+=`<g transform="translate(${bx.toFixed(0)} ${by.toFixed(0)})"><g class="bd${rnd()<.5?' b':''}">${[[0,0],[-9,-5],[-9,5],[-18,-10]].map(([x,y])=>`<g transform="translate(${x} ${y})"><path class="wg" d="M-3 0 Q-1.5 -2 0 0 Q1.5 -2 3 0" stroke="#dfe6f2" stroke-width="1" fill="none" opacity=".75"/><\/g>`).join('')}<\/g><\/g>`}}
+ for(let km=40;km<TRIP.total;km+=520){const p=posAt(km);const ox=(rnd()-.5)*500,oy=(rnd()-.5)*360,sc=.8+rnd()*1.2;sh+=`<g transform="translate(${(p[0]+ox).toFixed(0)} ${(p[1]+oy).toFixed(0)}) scale(${sc.toFixed(2)})"><g class="cl${rnd()<.5?' b':''}"><ellipse rx="70" ry="26" fill="#000" opacity=".09"/><ellipse cx="22" cy="-8" rx="40" ry="18" fill="#000" opacity=".06"/><ellipse cx="-10" cy="-34" rx="58" ry="20" fill="#e8f1ff" opacity=".07"/><ellipse cx="14" cy="-42" rx="34" ry="14" fill="#e8f1ff" opacity=".06"/><\/g><\/g>`;
+  if(rnd()<.35){const bx=p[0]+(rnd()-.5)*300,by=p[1]+(rnd()-.5)*200;sh+=`<g transform="translate(${bx.toFixed(0)} ${by.toFixed(0)})"><g class="bd${rnd()<.5?' b':''}">${[[0,0],[-9,-5],[-9,5],[-18,-10]].map(([x,y])=>`<g transform="translate(${x} ${y})"><path class="wg" d="M-3 0 Q-1.5 -2 0 0 Q1.5 -2 3 0" stroke="#dfe6f2" stroke-width="1" fill="none" opacity=".75"/><\/g>`).join('')}<\/g><\/g>`}}
  sky.innerHTML=sh;const cities=svg.querySelector('#tCities');svg.insertBefore(sky,cities||null);
  tCull(svg)}
 function tCull(svg){const vb=(svg.getAttribute('viewBox')||'').split(/\s+/).map(Number);if(vb.length<4)return;const m=vb[2]*.15,x0=vb[0]-m,y0=vb[1]-vb[3]*.6,x1=vb[0]+vb[2]+m,y1=vb[1]+vb[3]*1.6;
