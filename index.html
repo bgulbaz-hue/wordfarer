@@ -2654,6 +2654,10 @@ function cldAcct(){const set=document.getElementById('set');if(!set||!CLD.on)ret
 if(CLD.on){try{const _ps=persist;persist=function(){const x=_ps.apply(this,arguments);cldSet('wfLocalT',String(Date.now()));cldQueue();return x}}catch(e){}
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&CLD.ready&&+(cldGet('wfLocalT')||0)>+(cldGet('wfSyncT')||0)){clearTimeout(CLD.pushT);cldPush()}});
  cldInit();setTimeout(cldAcct,0)}
+
+// Web: ödeme bağlanana kadar deneme kilidi kapalı (mağaza uygulamasında WFStore varsa kilit çalışır)
+pwLocked=function(){if(!window.WFStore)return false;return !isPro()&&trialLeft()<=0};
+{const _u=pwUI;pwUI=function(){const r=_u.apply(this,arguments);if(!window.WFStore){const c=document.getElementById('pwCell');if(c)c.style.display='none'}return r}}
 </script>
 <script>if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})</script>
 </body></html>
