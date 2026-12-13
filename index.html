@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8">
+<html lang="tr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.google.com https://cdn.paddle.com https://*.paddle.com; style-src 'self' 'unsafe-inline' https://*.paddle.com; img-src 'self' data: blob: https:; font-src 'self' data: https://*.paddle.com; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.google.com https://www.gstatic.com https://*.paddle.com https://*.firebaseapp.com; frame-src https://*.paddle.com https://wordfarer-39ddc.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paddle.com">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F2F2F7">
 <title>Wordfarer - An English Odyssey</title>
@@ -2674,7 +2674,10 @@ async function cldAfterLogin(user){CLD.user=user;const prevUid=cldGet('wfUid');c
 async function cldInit(){if(!CLD.on)return;
  const known=cldGet('wfUid')||cldGet('wfGuest');if(!known)agShow(`<div class="lg"><\/div><h2>${esc(t('Bağlanıyor…'))}<\/h2>`);
  try{const [app,auth,fs]=await Promise.all([import(FBU('app')),import(FBU('auth')),import(FBU('firestore'))]);
-  CLD.m={...auth,...fs};const fa=app.initializeApp(FB_CFG);CLD.auth=auth.getAuth(fa);CLD.db=fs.getFirestore(fa);
+  CLD.m={...auth,...fs};const fa=app.initializeApp(FB_CFG);
+  // App Check (reCAPTCHA Enterprise): istekler gerçekten wordfarer.net'teki oyundan mı geliyor
+  if(/(^|\.)wordfarer\.net$/.test(location.hostname)){try{const ac=await Promise.race([import(FBU('app-check')),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),6000))]);ac.initializeAppCheck(fa,{provider:new ac.ReCaptchaEnterpriseProvider('6LeXiEYuAAAAAL-7JWwJSt09w656grDbyJOwp_fs'),isTokenAutoRefreshEnabled:true})}catch(e){console.warn('appcheck',e)}}
+CLD.auth=auth.getAuth(fa);CLD.db=fs.getFirestore(fa);
   try{await auth.setPersistence(CLD.auth,auth.indexedDBLocalPersistence)}catch(e){}
   if(auth.isSignInWithEmailLink(CLD.auth,location.href)){let em=cldGet('wfEmail');if(!em)em=prompt(t('Giriş için e-posta adresini tekrar yaz'))||'';
    try{await auth.signInWithEmailLink(CLD.auth,em,location.href)}catch(e){console.warn(e);agLogin(t('Giriş yapılamadı. Tekrar dene.'),1)}history.replaceState(null,'',location.pathname)}
