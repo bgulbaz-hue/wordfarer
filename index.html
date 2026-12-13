@@ -2659,7 +2659,7 @@ if(CLD.on){try{const _ps=persist;persist=function(){const x=_ps.apply(this,argum
 
 // Web satın alma: Paddle.js (overlay checkout) + Firestore ent/{uid} hakkı
 // Canlıya geçiş: PDL_LIVE=true (Paddle alan adı onayı gelince)
-const PDL_LIVE=false;
+const PDL_LIVE=true;
 const PDL=PDL_LIVE?{env:'production',token:'live_033e6e7544f20f7886ea5a01aa6',price:'pri_01m9p1y2pwhr04zs3nd4kendwd'}:{env:'sandbox',token:'test_f6cf7a7b960b351194b85f97ce2',price:'pri_01m9nx2dft82r1rrmght3wcctm'};
 const PD={ready:null,ent:null,uid:null,unsub:null,price:'',done:false,wait:null};
 function pdLoad(){if(PD.ready)return PD.ready;
@@ -2705,7 +2705,7 @@ setInterval(pdWatch,1500);
 setTimeout(()=>{if(CLD.user&&!isPro())pdPrice()},6000);
 
 // Web: deneme kilidi kapalı (yalnızca mağaza uygulamasında, WFStore.web değilse kilit çalışır)
-const WEB_FREE=true;
+const WEB_FREE=false;
 const pwWeb=()=>!window.WFStore||WFStore.web;
 pwLocked=function(){if(WEB_FREE&&pwWeb())return false;return !isPro()&&trialLeft()<=0};
 // Webde ayarlardaki deneme satırı gizli; test için ?pay=1 ile görünür
